@@ -19,6 +19,7 @@
       position: fixed;
       top: -10px;
       color: rgba(255, 255, 255, 0.4);
+      font-size: 1em;
       user-select: none;
       z-index: 0;
       animation: fall linear infinite;
@@ -44,17 +45,11 @@
     
     <!-- 상단 배너 & F1(일시, 시간, 장소) -->
     <header class="bg-gradient-to-r from-red-800 via-red-700 to-red-900 text-white rounded-2xl p-5 card-shadow border border-amber-400/30 mb-5 relative overflow-hidden">
-      <div class="flex justify-between items-start">
-        <div>
-          <span class="inline-block bg-amber-400 text-red-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2 tracking-wide">
-            <i class="fa-solid fa-star mr-1"></i>Onnuri Sanagbu
-          </span>
-          <h1 class="text-2xl font-bold tracking-tight text-amber-50">예배 큐시트</h1>
-        </div>
-        <button onclick="fetchCueSheet()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white p-2.5 rounded-xl text-sm flex items-center gap-1.5" title="새로고침">
-          <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
-          <span class="text-xs font-medium"></span>
-        </button>
+      <div>
+        <span class="inline-block bg-amber-400 text-red-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2 tracking-wide">
+          <i class="fa-solid fa-star mr-1"></i>ONNURI SARANGBU WORSHIP
+        </span>
+        <h1 class="text-2xl font-bold tracking-tight text-amber-50">예배 큐시트</h1>
       </div>
       
       <div id="header-info" class="mt-3 pt-3 border-t border-white/20 text-sm text-amber-100 whitespace-pre-line leading-relaxed font-medium">
@@ -71,7 +66,7 @@
           </span>
           <i id="staff-arrow" class="fa-solid fa-chevron-down text-emerald-700 text-xs transition-transform"></i>
         </button>
-        <div id="staff-body" class="mt-3 grid grid-cols-2 gap-2 text-xs"></div>
+        <div id="staff-body" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
       </div>
 
       <div id="notice-card" class="bg-amber-50/95 backdrop-blur rounded-2xl p-4 card-shadow border-t-4 border-amber-500 hidden">
@@ -101,7 +96,6 @@
   <script>
     const SPREADSHEET_ID = "1BLMVBWfLLK-AKBWMC7wfDoJfj5BbYzpv0ShvifNC0qY";
     const SHEET_NAME = "예배큐시트출력";
-    // headers=0 옵션을 추가해 1행(F1, G1, J1:K6)을 컬럼 헤더가 아닌 일반 데이터 0번 행으로 그대로 가져옵니다.
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
     function createSnowflakes() {
@@ -124,13 +118,53 @@
       document.getElementById(arrowId).classList.toggle('rotate-180');
     }
 
-    // GViz 셀 객체에서 화면에 표시되는 값(f 우선, 없으면 v) 추출 헬퍼
     function getCellText(row, colIdx) {
       if (!row || !row.c || !row.c[colIdx]) return '';
       const cell = row.c[colIdx];
       if (cell.f !== undefined && cell.f !== null) return String(cell.f);
       if (cell.v !== undefined && cell.v !== null) return String(cell.v);
       return '';
+    }
+
+    // 줄바꿈(\n, \r\n, <br>) 기준으로 문자열을 분리
+    function splitLines(text) {
+      if (!text) return [];
+      return String(text)
+        .split(/\r?\n|<br\s*\/?>/i)
+        .map(line => line.trim())
+        .filter(Boolean);
+    }
+
+    // D열 담당자 텍스트를 줄바꿈 기준으로 분리해 각각 별도 박스로 렌더링
+    function renderPersonBoxes(personText) {
+      const lines = splitLines(personText);
+      if (lines.length === 0) return '';
+
+      return `
+        <div class="flex flex-col items-end gap-1.5 shrink-0">
+          ${lines.map(line => `
+            <span class="inline-flex items-center gap-1.5 bg-emerald-800 text-amber-50 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm border border-emerald-700/60">
+              <i class="fa-solid fa-user text-[10px] text-amber-300"></i> ${line}
+            </span>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // J1:K6 담당자 이름도 줄바꿈 시 각각 별도 칩 박스로 렌더링
+    function renderStaffNameBoxes(nameText) {
+      const lines = splitLines(nameText);
+      if (lines.length === 0) return '';
+
+      return `
+        <div class="flex flex-col items-end gap-1">
+          ${lines.map(line => `
+            <span class="inline-block bg-white text-slate-800 font-bold px-2 py-0.5 rounded border border-emerald-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              ${line}
+            </span>
+          `).join('')}
+        </div>
+      `;
     }
 
     // E열 비고 텍스트 분석 후 아이콘/배지 생성
@@ -162,17 +196,11 @@
     }
 
     async function fetchCueSheet() {
-      const refreshIcon = document.getElementById('refresh-icon');
-      refreshIcon.classList.add('fa-spin');
-
       try {
-        // 캐시 우회를 위해 타임스탬프 쿼리 추가
         const response = await fetch(`${GVIZ_URL}&_=${Date.now()}`);
         if (!response.ok) throw new Error(`HTTP 오류 (${response.status})`);
         
         const rawText = await response.text();
-        
-        // GViz 래퍼 문자열(/*O_o*/ google.visualization.Query.setResponse({...});) 제거 후 JSON 파싱
         const jsonStart = rawText.indexOf('{');
         const jsonEnd = rawText.lastIndexOf('}');
         if (jsonStart === -1 || jsonEnd === -1) {
@@ -186,12 +214,11 @@
 
         const rows = gvizData.table.rows || [];
 
-        // 열 인덱스: A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7, I=8, J=9, K=10
-        // 1. F1 (0번 행, 5번 열): 일시, 시간, 장소
+        // 1. F1: 일시, 시간, 장소
         const headerInfo = getCellText(rows[0], 5);
         document.getElementById('header-info').textContent = headerInfo || '일시 및 장소 정보 없음';
 
-        // 2. J1:K6 (0~5번 행, 9~10번 열): 예배 담당자
+        // 2. J1:K6: 예배 담당자
         const staff = [];
         for (let r = 0; r < 6; r++) {
           const role = getCellText(rows[r], 9);
@@ -202,16 +229,16 @@
         const staffBody = document.getElementById('staff-body');
         if (staff.length > 0) {
           staffBody.innerHTML = staff.map(s => `
-            <div class="bg-emerald-50/80 border border-emerald-100 rounded-lg px-2.5 py-1.5 flex justify-between items-center">
-              <span class="text-emerald-800 font-semibold">${s.role}</span>
-              <span class="text-slate-800 font-bold">${s.name}</span>
+            <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl px-3 py-2 flex justify-between items-start gap-2">
+              <span class="text-emerald-800 font-semibold pt-0.5 shrink-0">${s.role}</span>
+              ${renderStaffNameBoxes(s.name)}
             </div>
           `).join('');
         } else {
           staffBody.innerHTML = '<div class="col-span-2 text-slate-400">등록된 담당자가 없습니다.</div>';
         }
 
-        // 3. G1 (0번 행, 6번 열): 광고 및 안내사항
+        // 3. G1: 광고 및 안내사항
         const noticeInfo = getCellText(rows[0], 6);
         const noticeCard = document.getElementById('notice-card');
         if (noticeInfo && noticeInfo.trim() !== '') {
@@ -221,7 +248,7 @@
           noticeCard.classList.add('hidden');
         }
 
-        // 4. 2행부터(1번 인덱스 이후) A~E열 큐시트 추출
+        // 4. 2행부터 A~E열 큐시트 추출
         const cues = [];
         for (let r = 1; r < rows.length; r++) {
           const time = getCellText(rows[r], 0);
@@ -243,15 +270,11 @@
 
         cueList.innerHTML = cues.map(cue => `
           <div onclick="highlightCard(this)" class="cue-card bg-white/95 backdrop-blur rounded-2xl p-4 card-shadow border-l-4 border-emerald-700 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-center gap-2 mb-1.5">
-              <span class="inline-flex items-center gap-1.5 bg-red-50 text-red-800 font-extrabold text-xs px-2.5 py-1 rounded-md border border-red-200">
+            <div class="flex justify-between items-start gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1.5 bg-red-50 text-red-800 font-extrabold text-xs px-2.5 py-1 rounded-md border border-red-200 shrink-0">
                 <i class="fa-regular fa-clock text-red-600"></i> ${cue.time || '-'}
               </span>
-              ${cue.person ? `
-                <span class="inline-flex items-center gap-1 bg-emerald-800 text-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full">
-                  <i class="fa-solid fa-user text-[10px] text-amber-300"></i> ${cue.person}
-                </span>
-              ` : ''}
+              ${renderPersonBoxes(cue.person)}
             </div>
 
             <h2 class="text-base font-extrabold text-slate-900 leading-snug mt-1">
@@ -274,8 +297,6 @@
             <p class="text-xs text-red-600 leading-relaxed">${err.message}</p>
           </div>
         `;
-      } finally {
-        setTimeout(() => refreshIcon.classList.remove('fa-spin'), 400);
       }
     }
 
