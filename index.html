@@ -3,37 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎄 사랑부 예배 큐시트</title>
+  <title>❄️ 사랑부 예배 큐시트</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
     body {
       font-family: 'Pretendard', sans-serif;
-      background: linear-gradient(135deg, #132a1c 0%, #1e3f2b 50%, #2d1418 100%);
+      background: linear-gradient(180deg, #0b192c 0%, #16324f 45%, #2a547e 100%);
       min-height: 100vh;
-      color: #1f2937;
+      color: #1e293b;
       overflow-x: hidden;
     }
     .snowflake {
       position: fixed;
-      top: -10px;
-      color: rgba(255, 255, 255, 0.4);
-      font-size: 1em;
+      top: -15px;
+      color: rgba(240, 249, 255, 0.65);
       user-select: none;
       z-index: 0;
+      pointer-events: none;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
       animation: fall linear infinite;
     }
     @keyframes fall {
-      to { transform: translateY(105vh); }
+      0% { transform: translateY(0) translateX(0) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(15px) rotate(180deg); }
+      100% { transform: translateY(105vh) translateX(-10px) rotate(360deg); }
     }
-    .card-shadow {
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+    .frost-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px -5px rgba(2, 12, 27, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
     }
     .active-cue {
-      border-left: 6px solid #dc2626 !important;
-      background-color: #fffbeb !important;
-      transform: scale(1.01);
+      border-left: 6px solid #0284c7 !important;
+      background: rgba(240, 249, 255, 0.98) !important;
+      box-shadow: 0 14px 30px -5px rgba(14, 165, 233, 0.35), 0 0 0 2px rgba(56, 189, 248, 0.4) !important;
+      transform: scale(1.015);
     }
   </style>
 </head>
@@ -44,50 +51,62 @@
   <div class="max-w-xl mx-auto px-4 pt-6 relative z-10">
     
     <!-- 상단 배너 & F1(일시, 시간, 장소) -->
-    <header class="bg-gradient-to-r from-red-800 via-red-700 to-red-900 text-white rounded-2xl p-5 card-shadow border border-amber-400/30 mb-5 relative overflow-hidden">
-      <div>
-        <span class="inline-block bg-amber-400 text-red-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2 tracking-wide">
-          <i class="fa-solid fa-star mr-1"></i>ONNURI SARANGBU WORSHIP
-        </span>
-        <h1 class="text-2xl font-bold tracking-tight text-amber-50">예배 큐시트</h1>
+    <header class="bg-gradient-to-br from-slate-900/90 via-sky-900/90 to-blue-800/90 backdrop-blur-md text-white rounded-3xl p-6 shadow-2xl border border-sky-200/30 mb-5 relative overflow-hidden">
+      <div class="absolute -right-6 -top-6 text-sky-300/15 text-8xl pointer-events-none">
+        <i class="fa-regular fa-snowflake"></i>
       </div>
       
-      <div id="header-info" class="mt-3 pt-3 border-t border-white/20 text-sm text-amber-100 whitespace-pre-line leading-relaxed font-medium">
+      <div class="relative z-10">
+        <span class="inline-flex items-center gap-1.5 bg-sky-200/20 text-sky-100 border border-sky-200/40 text-xs font-bold px-3 py-1 rounded-full mb-2.5 tracking-wide">
+          <i class="fa-solid fa-snowflake text-sky-300"></i> ONNURI SARANGBU WORSHIP
+        </span>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          예배 큐시트
+        </h1>
+      </div>
+      
+      <div id="header-info" class="relative z-10 mt-4 pt-3.5 border-t border-sky-200/20 text-sm text-sky-50 whitespace-pre-line leading-relaxed font-medium">
         데이터를 불러오는 중입니다...
       </div>
     </header>
 
     <!-- J1:K6 예배 담당자 & G1 광고/안내사항 -->
-    <div class="grid grid-cols-1 gap-3 mb-6">
-      <div class="bg-white/95 backdrop-blur rounded-2xl p-4 card-shadow border-t-4 border-emerald-700">
+    <div class="grid grid-cols-1 gap-3.5 mb-6">
+      <div class="frost-card rounded-2xl p-4 border-t-4 border-sky-600">
         <button onclick="toggleSection('staff-body', 'staff-arrow')" class="w-full flex justify-between items-center text-left">
-          <span class="font-bold text-emerald-900 flex items-center gap-2 text-sm">
-            <i class="fa-solid fa-users text-emerald-700"></i> 예배 섬김이 (담당자)
+          <span class="font-bold text-slate-800 flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-users text-sky-600"></i> 예배 섬김이 (담당자)
           </span>
-          <i id="staff-arrow" class="fa-solid fa-chevron-down text-emerald-700 text-xs transition-transform"></i>
+          <i id="staff-arrow" class="fa-solid fa-chevron-down text-sky-600 text-xs transition-transform"></i>
         </button>
         <div id="staff-body" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
       </div>
 
-      <div id="notice-card" class="bg-amber-50/95 backdrop-blur rounded-2xl p-4 card-shadow border-t-4 border-amber-500 hidden">
-        <div class="font-bold text-amber-900 flex items-center gap-2 text-sm mb-1.5">
-          <i class="fa-solid fa-bullhorn text-amber-600"></i> 광고 및 안내사항
+      <div id="notice-card" class="frost-card bg-sky-50/90 rounded-2xl p-4 border-t-4 border-indigo-400 hidden">
+        <div class="font-bold text-indigo-950 flex items-center gap-2 text-sm mb-1.5">
+          <i class="fa-solid fa-bullhorn text-indigo-500"></i> 광고 및 안내사항
         </div>
-        <div id="notice-info" class="text-xs text-amber-950 whitespace-pre-line leading-relaxed"></div>
+        <div id="notice-info" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed font-medium"></div>
       </div>
     </div>
 
     <!-- 비고 아이콘 범례 -->
-    <div class="flex flex-wrap items-center justify-end gap-2 mb-3 text-[11px] text-white/90 px-1">
-      <span class="flex items-center gap-1 bg-rose-600/90 px-2 py-0.5 rounded-full"><i class="fa-solid fa-microphone"></i> 무선1</span>
-      <span class="flex items-center gap-1 bg-sky-600/90 px-2 py-0.5 rounded-full"><i class="fa-solid fa-microphone-lines"></i> 무선2</span>
-      <span class="flex items-center gap-1 bg-amber-500 text-slate-950 font-semibold px-2 py-0.5 rounded-full"><i class="fa-solid fa-circle-play"></i> 영상재생</span>
+    <div class="flex flex-wrap items-center justify-end gap-2 mb-3 text-[11px] text-white px-1">
+      <span class="flex items-center gap-1 bg-rose-500/85 backdrop-blur px-2.5 py-0.5 rounded-full shadow-sm border border-rose-300/30">
+        <i class="fa-solid fa-microphone"></i> 무선1
+      </span>
+      <span class="flex items-center gap-1 bg-sky-500/85 backdrop-blur px-2.5 py-0.5 rounded-full shadow-sm border border-sky-300/30">
+        <i class="fa-solid fa-microphone-lines"></i> 무선2
+      </span>
+      <span class="flex items-center gap-1 bg-indigo-500/85 backdrop-blur px-2.5 py-0.5 rounded-full shadow-sm border border-indigo-300/30">
+        <i class="fa-solid fa-circle-play"></i> 영상재생
+      </span>
     </div>
 
     <!-- 큐시트 카드 리스트 -->
     <main id="cue-list" class="space-y-3">
-      <div class="bg-white/90 rounded-2xl p-6 text-center text-slate-500 text-sm animate-pulse">
-        🎄 큐시트 순서를 불러오고 있습니다...
+      <div class="frost-card rounded-2xl p-6 text-center text-sky-800 text-sm animate-pulse font-medium">
+        ❄️ 큐시트 순서를 불러오고 있습니다...
       </div>
     </main>
 
@@ -100,15 +119,16 @@
 
     function createSnowflakes() {
       const container = document.getElementById('snow-container');
-      const symbols = ['❄', '❅', '❆', '•'];
-      for (let i = 0; i < 22; i++) {
+      const symbols = ['❄', '❅', '❆', '•', '✦'];
+      for (let i = 0; i < 32; i++) {
         const flake = document.createElement('div');
         flake.className = 'snowflake';
         flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
         flake.style.left = Math.random() * 100 + 'vw';
-        flake.style.animationDuration = (Math.random() * 8 + 7) + 's';
-        flake.style.animationDelay = (Math.random() * 5) + 's';
-        flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+        flake.style.animationDuration = (Math.random() * 9 + 6) + 's';
+        flake.style.animationDelay = (Math.random() * 6) + 's';
+        flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+        flake.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
         container.appendChild(flake);
       }
     }
@@ -126,7 +146,6 @@
       return '';
     }
 
-    // 줄바꿈(\n, \r\n, <br>) 기준으로 문자열을 분리
     function splitLines(text) {
       if (!text) return [];
       return String(text)
@@ -135,7 +154,6 @@
         .filter(Boolean);
     }
 
-    // D열 담당자 텍스트를 줄바꿈 기준으로 분리해 각각 별도 박스로 렌더링
     function renderPersonBoxes(personText) {
       const lines = splitLines(personText);
       if (lines.length === 0) return '';
@@ -143,15 +161,14 @@
       return `
         <div class="flex flex-col items-end gap-1.5 shrink-0">
           ${lines.map(line => `
-            <span class="inline-flex items-center gap-1.5 bg-emerald-800 text-amber-50 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm border border-emerald-700/60">
-              <i class="fa-solid fa-user text-[10px] text-amber-300"></i> ${line}
+            <span class="inline-flex items-center gap-1.5 bg-slate-800 text-sky-50 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm border border-slate-600/50">
+              <i class="fa-solid fa-user text-[10px] text-sky-300"></i> ${line}
             </span>
           `).join('')}
         </div>
       `;
     }
 
-    // J1:K6 담당자 이름도 줄바꿈 시 각각 별도 칩 박스로 렌더링
     function renderStaffNameBoxes(nameText) {
       const lines = splitLines(nameText);
       if (lines.length === 0) return '';
@@ -159,7 +176,7 @@
       return `
         <div class="flex flex-col items-end gap-1">
           ${lines.map(line => `
-            <span class="inline-block bg-white text-slate-800 font-bold px-2 py-0.5 rounded border border-emerald-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            <span class="inline-block bg-white text-slate-800 font-bold px-2.5 py-0.5 rounded-md border border-sky-200 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
               ${line}
             </span>
           `).join('')}
@@ -167,7 +184,6 @@
       `;
     }
 
-    // E열 비고 텍스트 분석 후 아이콘/배지 생성
     function parseNoteBadges(noteText) {
       if (!noteText || !noteText.trim()) return '';
       
@@ -175,15 +191,15 @@
       let remainingText = noteText;
 
       if (remainingText.includes('무선1')) {
-        badges.push(`<span class="inline-flex items-center gap-1 bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-microphone"></i> 무선1</span>`);
+        badges.push(`<span class="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-microphone"></i> 무선1</span>`);
         remainingText = remainingText.replace(/무선1/g, '');
       }
       if (remainingText.includes('무선2')) {
-        badges.push(`<span class="inline-flex items-center gap-1 bg-sky-100 text-sky-700 border border-sky-300 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-microphone-lines"></i> 무선2</span>`);
+        badges.push(`<span class="inline-flex items-center gap-1 bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-microphone-lines"></i> 무선2</span>`);
         remainingText = remainingText.replace(/무선2/g, '');
       }
       if (remainingText.includes('영상재생') || remainingText.includes('영상')) {
-        badges.push(`<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-circle-play"></i> 영상재생</span>`);
+        badges.push(`<span class="inline-flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-circle-play"></i> 영상재생</span>`);
         remainingText = remainingText.replace(/영상재생/g, '');
       }
 
@@ -192,7 +208,7 @@
         badges.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium px-2.5 py-1 rounded-lg"><i class="fa-regular fa-note-sticky text-slate-400"></i> ${cleaned}</span>`);
       }
 
-      return `<div class="flex flex-wrap gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100">${badges.join('')}</div>`;
+      return `<div class="flex flex-wrap gap-1.5 mt-2.5 pt-2.5 border-t border-slate-200/70">${badges.join('')}</div>`;
     }
 
     async function fetchCueSheet() {
@@ -214,11 +230,9 @@
 
         const rows = gvizData.table.rows || [];
 
-        // 1. F1: 일시, 시간, 장소
         const headerInfo = getCellText(rows[0], 5);
         document.getElementById('header-info').textContent = headerInfo || '일시 및 장소 정보 없음';
 
-        // 2. J1:K6: 예배 담당자
         const staff = [];
         for (let r = 0; r < 6; r++) {
           const role = getCellText(rows[r], 9);
@@ -229,8 +243,8 @@
         const staffBody = document.getElementById('staff-body');
         if (staff.length > 0) {
           staffBody.innerHTML = staff.map(s => `
-            <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl px-3 py-2 flex justify-between items-start gap-2">
-              <span class="text-emerald-800 font-semibold pt-0.5 shrink-0">${s.role}</span>
+            <div class="bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2 flex justify-between items-start gap-2">
+              <span class="text-sky-900 font-semibold pt-0.5 shrink-0">${s.role}</span>
               ${renderStaffNameBoxes(s.name)}
             </div>
           `).join('');
@@ -238,7 +252,6 @@
           staffBody.innerHTML = '<div class="col-span-2 text-slate-400">등록된 담당자가 없습니다.</div>';
         }
 
-        // 3. G1: 광고 및 안내사항
         const noticeInfo = getCellText(rows[0], 6);
         const noticeCard = document.getElementById('notice-card');
         if (noticeInfo && noticeInfo.trim() !== '') {
@@ -248,7 +261,6 @@
           noticeCard.classList.add('hidden');
         }
 
-        // 4. 2행부터 A~E열 큐시트 추출
         const cues = [];
         for (let r = 1; r < rows.length; r++) {
           const time = getCellText(rows[r], 0);
@@ -264,15 +276,15 @@
 
         const cueList = document.getElementById('cue-list');
         if (cues.length === 0) {
-          cueList.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm">표시할 큐시트 항목이 없습니다.</div>';
+          cueList.innerHTML = '<div class="frost-card rounded-2xl p-6 text-center text-slate-500 text-sm">표시할 큐시트 항목이 없습니다.</div>';
           return;
         }
 
         cueList.innerHTML = cues.map(cue => `
-          <div onclick="highlightCard(this)" class="cue-card bg-white/95 backdrop-blur rounded-2xl p-4 card-shadow border-l-4 border-emerald-700 transition-all duration-200 cursor-pointer">
+          <div onclick="highlightCard(this)" class="cue-card frost-card rounded-2xl p-4 border-l-4 border-sky-500 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start gap-2 mb-1.5">
-              <span class="inline-flex items-center gap-1.5 bg-red-50 text-red-800 font-extrabold text-xs px-2.5 py-1 rounded-md border border-red-200 shrink-0">
-                <i class="fa-regular fa-clock text-red-600"></i> ${cue.time || '-'}
+              <span class="inline-flex items-center gap-1.5 bg-sky-100/90 text-sky-900 font-extrabold text-xs px-2.5 py-1 rounded-md border border-sky-200 shrink-0">
+                <i class="fa-regular fa-clock text-sky-600"></i> ${cue.time || '-'}
               </span>
               ${renderPersonBoxes(cue.person)}
             </div>
@@ -281,7 +293,7 @@
               ${cue.title || ''}
             </h2>
             ${cue.detail ? `
-              <p class="text-sm text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
+              <p class="text-sm text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/60">
                 ${cue.detail}
               </p>
             ` : ''}
@@ -292,9 +304,9 @@
 
       } catch (err) {
         document.getElementById('cue-list').innerHTML = `
-          <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-5 text-sm">
+          <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-5 text-sm shadow-lg">
             <p class="font-bold mb-1">⚠️ 데이터를 불러오지 못했습니다.</p>
-            <p class="text-xs text-red-600 leading-relaxed">${err.message}</p>
+            <p class="text-xs text-rose-600 leading-relaxed">${err.message}</p>
           </div>
         `;
       }
